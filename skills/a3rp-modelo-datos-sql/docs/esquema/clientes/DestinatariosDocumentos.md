@@ -44,7 +44,7 @@ Verificado en a3ERP v15 (una BD de pruebas v15; verificado en proyecto Certifica
 
 ### Reglas del envío nativo (validadas contra el envío de albarán/factura de a3ERP v15)
 
-Cada caso se probó **una vez** en una BD de pruebas v15 (verificado en proyecto CertificadosCalidad, 2026-11).
+Cada caso (verificado en una sola prueba) en una BD de pruebas v15 (proyecto CertificadosCalidad, 2026-11).
 
 - a3ERP **propone** los destinatarios configurados sin filtrar por las casillas «Enviar por e-mail»; las casillas se comprueban **al enviar**.
 - Contacto con la casilla desmarcada: no se le envía y a3ERP registra un acontecimiento («No se ha realizado el envío al contacto … porque tiene indicado no "enviar email"»); el resto de destinatarios sí recibe.
