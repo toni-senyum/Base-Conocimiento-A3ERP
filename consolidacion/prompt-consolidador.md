@@ -36,6 +36,12 @@ sobre a3ERP y proponerlo como cambios en una rama, para que Toni lo revise y apr
    - No añadas consecuencias obvias de una regla que ya está documentada.
    - Si la fuente da tipo y nulabilidad (INFORMATION_SCHEMA), anótalos; no digas "no comprobado" si sí lo está.
    - Antes de ampliar una ficha, comprueba que el dato no esté ya en ella.
+   - Relee cada afirmación contra la traza antes de escribirla: si la propia traza muestra un ejemplo que la contradice,
+     no la escribas (p. ej. "columna A = columna B" cuando el ejemplo da valores distintos y solo coincide el resultado del enlace).
+   - Un recuento sobre un solo grupo o una muestra donde todos los valores son iguales no prueba una regla general.
+   - Si algo lo dejas en "Dudosos", no lo afirmes a la vez en la ficha.
+   - Distingue lo consultado en la BD de lo inferido de la documentación de un proyecto; lo segundo se marca "(inferido)".
+   - Tampoco nombres de BD demo o de pruebas (X_DEMO…): "una BD demo" / "una BD de pruebas".
 
 ## Paso 0. Datos de esta pasada
 
