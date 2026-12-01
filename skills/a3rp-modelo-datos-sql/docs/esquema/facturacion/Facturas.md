@@ -41,6 +41,8 @@
 - El modelo de A3ERP-PowerBI filtra explícitamente en el partition: solo `BORRADOR = false AND RECTIFICATIVA = 'F'`. Sin este filtro, cualquier medida de importes sumaría borradores y facturas rectificativas — verificar siempre este filtro antes de reutilizar `CABEFACV` en otro proyecto.
 - `IDFACV`, `NUMDOC`, `TOTDOC`, `BASE`, `TOTIVA`, `TOTREC` son todos tipo `money` en SQL Server, no `int`/`decimal` — Power Query los trae como `double`.
 - Además de `BORRADOR` en la factura, la **serie** puede ser de borradores: `SERIES.FACTURABORRADOR` (ver `configuracion/DATOSCONFIG.md`).
+- **Abonos / rectificativas** (verificado en proyecto Drivers, 2026-11; una sola prueba por caso, creados a mano en a3ERP v15 y comprobados por SELECT en una BD demo): un abono creado con la opción «rectificar» desde la factura queda con `RECTIFICATIVA='T'`, `TIPORECTIFICATIVA='FACTURA'`, `TIPORECTIFICACION='A'` e `IDRECTIFICADA` = `IDFACV` de la original. Un abono hecho a mano (factura con importe negativo) **no marca nada**: `RECTIFICATIVA` sigue en `'F'`. Para detectar abonos hay que mirar `TOTDOC < 0` **o** `RECTIFICATIVA='T'` (el filtro `RECTIFICATIVA='F'` de arriba deja pasar los abonos manuales).
+- **El abono no compensa la factura rectificada** (una prueba): genera su propio efecto negativo pendiente en `CARTERA` y la factura original conserva su pendiente (ver `tesoreria/CARTERA.md`).
 - No se ha verificado en este pase si `CABEFACV` guarda también otros tipos de documento aparte de factura de venta (a confirmar antes de reutilizar esta tabla para otro módulo).
 
 ## Pendiente de verificar
