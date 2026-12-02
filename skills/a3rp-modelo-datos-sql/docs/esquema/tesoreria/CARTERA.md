@@ -48,8 +48,31 @@ Vistas de a3ERP sobre `CARTERA` (su `CREATE`/definición se puede leer y sirve d
 - **`FECHAEFECTIVA` no es fiable por sí sola**: hay efectos **pendientes** con `FECHAEFECTIVA` informada (vistos, entre otros, en efectos de una remesa pendiente). Que la hereden del efecto anterior tras una re-remesa es una suposición (inferido, no comprobado). Comprobar `PAGADO` y el estado de la remesa o agrupación antes de usarla como fecha de cobro.
 - **Confirming** (una prueba): un documento de pago de confirming creado en Maestros › Documentos de pago no tiene ninguna opción especial; en cartera es un efecto normal que solo se distingue por el código de `DOCPAG`.
 - **`IMPORTECOB` no equivale a «cobrado»**: en efectos devueltos (`D`) y agrupados vale lo mismo que `IMPORTE`.
-- **Devoluciones**: el efecto original queda en `PAGADO='D'` y a3ERP crea efectos nuevos de la misma factura (con `PADREDEV` y `PADREDEV2` apuntando al efecto sustituido: `PADREDEV` = `NUMCARTERA` del devuelto y `PADREDEV2` = su `NUMVEN`, verificado por SQL). Por eso el nº de efectos de una factura crece con cada devolución. En la BD demo todos los efectos `D` tenían un sustituto.
+- **Devoluciones**: el efecto original queda en `PAGADO='D'` y a3ERP crea efectos nuevos de la misma factura (con `PADREDEV` y `PADREDEV2` apuntando al efecto sustituido). `PADREDEV` es el `NUMCARTERA` de la factura (común a todos sus efectos, también al propio hijo; **no** coincide con ningún `IDCARTERA`) y el efecto devuelto lo identifica el par (`PADREDEV`, `PADREDEV2`) = (`NUMCARTERA`, `NUMVEN`) del efecto con `PAGADO='D'` (verificado en proyecto Drivers, 2026-12; ver «Consulta de verificación»). Por eso el nº de efectos de una factura crece con cada devolución. En la BD demo todos los efectos `D` tenían un sustituto.
 - **`CARTERA.CODBAN` y el banco de cobro** — **CORRIGE** lo anterior («banco habitual del cliente», la coincidencia era casual): al cobrar, `CODBAN` **pasa a ser el banco elegido en el diálogo de cobro** (una prueba: un efecto cobrado con un banco distinto del que tenía cambió de banco). `NUMAPUNTE` enlaza con el asiento del cobro y su cuenta 57x coincide con `BANCOS.CUENTA` de ese `CODBAN` en los cobros directos de la BD demo. El banco de un cobro remesado sale de la remesa (`__REMESAS.CODBAN`).
 - **`IMPAGADO`** es un importe: en la BD demo es 0 en los efectos originales devueltos y distinto de 0 en efectos con `PADREDEV>0` (sustitutos, tengan `D`, `T` o `F`). La marca de impagado sería `ESIMPAGADO` (no comprobado: valía `F` en todos los efectos y no hay impagados en la BD demo).
 - Los borradores (`CABEFACV.BORRADOR=1`) no tenían efectos en la BD demo.
 - No se encontraron columnas de auditoría (usuario/fecha de modificación) en `CARTERA` ni en `CABEFACV` (búsqueda por nombre de columna).
+
+## Consulta de verificación: a qué apunta `PADREDEV`
+
+Una fila por efecto hijo (`PADREDEV>0`), sobre una BD demo de a3ERP v15 (verificado en proyecto Drivers, 2026-12). Solo SELECT.
+Un `COUNT(*)` sobre un doble `LEFT JOIN` cuenta filas del join, no efectos (dio «590» y «57 distintos» y se leyó mal como «57 de 590»); por eso se hace con `EXISTS` dentro de una CTE.
+
+```sql
+WITH h AS (
+ SELECT c.IDCARTERA,
+  CASE WHEN EXISTS(SELECT 1 FROM CARTERA p WHERE p.IDCARTERA=c.PADREDEV) THEN 1 ELSE 0 END f_id,
+  CASE WHEN EXISTS(SELECT 1 FROM CARTERA p WHERE p.NUMCARTERA=c.PADREDEV) THEN 1 ELSE 0 END f_num,
+  CASE WHEN EXISTS(SELECT 1 FROM CARTERA p WHERE p.NUMCARTERA=c.PADREDEV AND p.NUMVEN=c.PADREDEV2) THEN 1 ELSE 0 END f_num_ven,
+  CASE WHEN EXISTS(SELECT 1 FROM CARTERA p WHERE p.NUMCARTERA=c.PADREDEV AND p.NUMVEN=c.PADREDEV2 AND p.PAGADO='D') THEN 1 ELSE 0 END f_dev,
+  CASE WHEN c.PADREDEV=c.NUMCARTERA THEN 1 ELSE 0 END f_mismo
+ FROM CARTERA c WHERE c.PADREDEV>0)
+SELECT COUNT(*) hijos, SUM(f_id) es_IDCARTERA, SUM(f_num) es_NUMCARTERA,
+       SUM(f_num_ven) es_NUMCARTERA_y_NUMVEN, SUM(f_dev) devuelto_D, SUM(f_mismo) mismo_NUMCARTERA_que_el_hijo
+FROM h;
+```
+
+| hijos | es_IDCARTERA | es_NUMCARTERA | es_NUMCARTERA_y_NUMVEN | devuelto_D | mismo_NUMCARTERA_que_el_hijo |
+|---|---|---|---|---|---|
+| 124 | 0 | 124 | 124 | 124 | 124 |
