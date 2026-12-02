@@ -96,7 +96,9 @@ Si algo no encaja, no crees ficheros nuevos: proponlo en la propuesta como "Fich
 - Conserva UTF-8 y el fin de línea de cada fichero (si es CRLF, sigue en CRLF).
 - Anota el origen en lo nuevo: `(verificado en <proyecto>, AAAA-MM)` o `(documentado: <manual>)`.
 - Fichas de esquema nuevas: plantilla de `a3rp-modelo-datos-sql`, indicando qué tipos/nulabilidades están verificados.
-- Mueve las notas de `_inbox/` que hayas procesado a `_inbox/procesadas/` **dentro del worktree** (al fusionar, desaparecen del inbox de main).
+- Las notas de `_inbox/` de la carpeta principal no suelen estar en git, así que no existen en el worktree. Por cada nota
+  procesada, **cópiala a `_inbox/procesadas/` del worktree** (nunca a `_inbox/` del worktree) y lístala en la propuesta.
+  No borres la original de la carpeta principal: se quita al fusionar.
 
 ## Paso 4. Propuesta
 
