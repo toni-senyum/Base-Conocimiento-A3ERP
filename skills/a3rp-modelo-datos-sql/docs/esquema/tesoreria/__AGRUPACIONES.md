@@ -12,7 +12,7 @@ Verificado por SELECT en una BD demo de a3ERP v15 (proyecto Drivers, 2026-11).
 |---|---|
 | NUMAGRU | Clave a la que apunta `CARTERA.PADREAGRU` y `PROCEDEID` del efecto `AG` |
 | NUMDOCAGR | Número de agrupación que ve el usuario |
-| IMPORTE | = Σ `CARTERA.IMPORTE` de los efectos con ese `PADREAGRU` (verificado sobre toda la tabla) |
+| IMPORTE | = Σ `CARTERA.IMPORTE` de los efectos con ese `PADREAGRU` (verificado sobre toda la tabla, que en la BD demo tiene muy pocas agrupaciones: muestra pequeña) |
 | FECHA | Es la **única** columna de fecha. La fecha de cobro está en el efecto `AG` de `CARTERA` |
 
 ## Notas / gotchas
