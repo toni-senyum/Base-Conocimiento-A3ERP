@@ -102,6 +102,18 @@ Si algo no encaja, no crees ficheros nuevos: proponlo en la propuesta como "Fich
   procesada, **cópiala a `_inbox/procesadas/` del worktree** (nunca a `_inbox/` del worktree) y lístala en la propuesta.
   No borres la original de la carpeta principal: se quita al fusionar.
 
+## Paso 3b. Autoverificación (obligatoria antes de la propuesta)
+
+Relee **cada frase** que hayas añadido o cambiado en las fichas y, para cada una, localiza en la fuente la línea concreta
+que la sostiene (resultado de consulta, error, salida, texto de la nota). Corrige o quita lo que no pase:
+- Si la fuente no la contiene literalmente o la contradice, quítala o pásala a "Dudosos".
+- Si nombra una herramienta o vista (INFORMATION_SCHEMA, sys.columns, una pantalla de a3ERP…), que sea la que aparece en la traza.
+- Si viene de una sola prueba, de una deducción, de lo que dijo el usuario o de lo que construye nuestro propio script,
+  márcalo: "(verificado en una sola prueba)", "(inferido)", "(según el usuario)", o descríbelo como lo que realmente
+  hay en la tabla.
+- Si en "Descartados" o "Dudosos" figura algo, no puede aparecer como hecho o como recomendación en la ficha.
+En la tabla de la propuesta, la columna **Fuente** cita esa evidencia (sesión + qué consulta o salida).
+
 ## Paso 4. Propuesta
 
 Escribe `consolidacion/propuestas/AAAA-MM-DD_HHMM.md` (fecha y hora de inicio del bloque "Datos de esta pasada").
