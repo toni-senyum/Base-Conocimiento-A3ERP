@@ -36,7 +36,7 @@ Docs de repos de C:\SENYUM (CLAUDE.md, docs/, CHANGELOG) ───────�
 | `estado.json` | Hora de inicio de la última pasada completada (lo escribe el script, no Claude) | no |
 | `trabajo/` | Inventario y sesiones extraídas de la pasada en curso (se vacía en cada ejecución) | no |
 | `logs/` | Salida de cada ejecución | no |
-| `trabajo-historico/<fecha>_<hhmm>/` | Fuentes extraídas de cada pasada con propuesta, para comprobar la evidencia en la revisión (se borran a los 30 días) | no |
+| `trabajo-historico/<fecha>_<hhmm>/` | Fuentes extraídas de cada pasada con propuesta, para comprobar la evidencia en la revisión (se borran a los 30 días). Cada sesión es `sesiones/<id8>.txt` (id de sesión de 8 caracteres; el nombre largo superaba MAX_PATH) y `inventario.json` guarda la correspondencia con el `.jsonl` original | no |
 
 ## Revisar una propuesta
 

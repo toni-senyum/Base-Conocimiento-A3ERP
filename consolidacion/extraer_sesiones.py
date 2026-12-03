@@ -3,10 +3,13 @@
 
 Uso: python extraer_sesiones.py <inventario.json> <carpeta_salida>
 
-De cada .jsonl de inventario["sesiones"] genera <carpeta_salida>/<proyecto>_<sesion>.txt con la carpeta de trabajo,
+De cada .jsonl de inventario["sesiones"] genera <carpeta_salida>/<id8>.txt (id8 = los 8 primeros caracteres del id de
+sesion; nombre corto a proposito: <proyecto>_<sesion>.txt superaba los 260 caracteres de MAX_PATH al copiarlo al
+historico) con la carpeta de trabajo,
 las fechas, los mensajes de usuario y asistente (solo texto) y los resultados de herramientas truncados a
 LIMITE caracteres (los errores, completos hasta ese mismo limite). Solo biblioteca estandar.
-Escribe en cada entrada del inventario el campo "txt" y reescribe el inventario.
+Escribe en cada entrada del inventario el campo "txt" y reescribe el inventario; ahi (jsonl, proyecto, txt) queda la
+correspondencia con el nombre original, y tambien en la cabecera "Origen:" de cada .txt.
 """
 import json
 import os
@@ -95,12 +98,17 @@ def main():
     with open(ruta_inv, encoding="utf-8-sig") as f:
         inv = json.load(f)
     os.makedirs(salida, exist_ok=True)
+    usados = set()
     for s in inv.get("sesiones", []):
         jsonl = s["jsonl"]
         proyecto = os.path.basename(os.path.dirname(jsonl))
         sesion = os.path.splitext(os.path.basename(jsonl))[0]
         cwd, primera, ultima, lineas = procesar(jsonl)
-        destino = os.path.join(salida, "%s_%s.txt" % (proyecto, sesion))
+        corto = sesion[:8]
+        if os.path.exists(os.path.join(salida, corto + ".txt")) and corto in usados:
+            corto = sesion   # colision de id8 en la misma pasada: id completo
+        usados.add(corto)
+        destino = os.path.join(salida, corto + ".txt")
         with open(destino, "w", encoding="utf-8", newline="\n") as out:
             out.write("Proyecto: %s\nCarpeta de trabajo: %s\nInicio: %s\nFin: %s\nOrigen: %s\n\n"
                       % (proyecto, cwd, primera, ultima, jsonl))
