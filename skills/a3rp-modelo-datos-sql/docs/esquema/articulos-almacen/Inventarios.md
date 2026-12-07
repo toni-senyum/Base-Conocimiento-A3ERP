@@ -10,7 +10,7 @@
 |---|---|---|
 | CABEINVE | `IDINVEN`, `CODALM`, `FECHA`, `MOTIVO`, `DEFINITIVO` | `DEFINITIVO` = `'T'` / `'F'`. `CODALM` con relleno a la izquierda a 8 (`'       2'`), como los demás códigos numéricos. `IDINVEN` se devuelve con 4 decimales (`14.0000`): numérico. |
 | LINEINVE | `IDINVEN`, `IDLIN`, `CODART`, `UNIDADES`, `PRCMEDIO` | Unir con la cabecera por `IDINVEN`. `PRCMEDIO` = coste unitario cargado. |
-| STOCKALM | `CODALM`, `CODART` (+ la columna de unidades) | Usar `LTRIM` en `CODALM`/`CODART` al agrupar o comparar. El nombre exacto de la columna de unidades no consta en la fuente. |
+| STOCKALM | `CODALM`, `CODART`, `UNIDADES`, `UNIDADESSTOCK` | Usar `LTRIM` en `CODALM`/`CODART` al agrupar o comparar. Columnas completas (INFORMATION_SCHEMA.COLUMNS, tipos; nulabilidad no consultada): `CODALM`, `CODART`, `CODFAMTALLAH`, `CODFAMTALLAV`, `CODTALLAH`, `CODTALLAV`, `LOTE`, `NUMSERIE`, `UBICACION` (`varchar`); `FECCADUC` (`datetime`); `ID` (`int`); `PRCMEDIO`, `UNIDADES`, `UNIDADESSTOCK` (`float`). No hay ninguna columna de reservas ni de previsto (ver abajo). Como lleva lote, talla y ubicación, puede haber varias filas por `CODART`+`CODALM` (en una BD de pruebas había pares así): agrupar antes de unir con otros datos por artículo y almacén. |
 
 ## Comportamiento verificado (proyecto RocRoi, 2026-11)
 
@@ -21,6 +21,29 @@
 - **La plantilla exportada** desde un inventario con stock **arrastra las unidades y el coste existentes** (columnas K y L en la hoja de 12 columnas). Para una recarga hay que partir de una plantilla a 0 o poner K/L a 0 antes de rellenar; si no, los artículos que ya no tienen stock conservarían la cifra vieja.
 - `IDINVEN` **no equivale al número de almacén** salvo en las primeras cabeceras: las cabeceras recreadas recibieron `IDINVEN` nuevos, distintos de los de origen. No suponer la equivalencia en consultas.
 - `MOVSTOCKS` **no tiene columna `FECHA`** (error de SELECT: «El nombre de columna 'FECHA' no es válido»). Para saber cuándo se cargó, `CABEINVE.FECHA` es la fecha del inventario; la fecha real de edición consta en `REPLOG` (se vieron filas con fecha-hora, usuario, `MOD`, tabla `CABEINVE` e id; nombres de columna de `REPLOG` sin verificar).
+
+## Reservas y Previsto de la ficha de artículo (proyecto RocRoi, 2026-12)
+
+- `STOCKALM` **no guarda** Reservas ni Previsto: se calculan. a3ERP trae la vista `Reservas` (definición leída en una BD de pruebas), con una fila por línea de pedido pendiente y las columnas `Compras`, `Ventas`, `Ordenes` y `Externas`. `StockPrevisto` es una `UNION ALL` de `Reservas` con `StockActTallas`.
+- La parte de pedidos de `Reservas` lee `LINEPEDI` (compras y ventas en la misma tabla, `COMVEN` = `'C'` / `'V'`) con cabecera `CABEPEDC` / `CABEPEDV`. Filtro: `SITUACION = 'A'`, `ESKIT = 'F'` y `ARTICULO.AFESTOCK = 'T'`. Almacén en la línea (`LINEPEDI.CODALM`). Pendiente = `UNIDADESSTOCK - UNISERVIDA - UNIANULADA` (la vista usa `UNIDADESSTOCK`, no `UNIDADES`). `SITUACION` tomó los valores `A` y `S` (esta última con líneas servidas).
+- Con un artículo con una sola línea de pedido de venta pendiente, Reservas = compras pendientes − ventas pendientes y Previsto = stock + Reservas coincidieron con la ficha. Una sola prueba. La vista también suma órdenes de producción (`LINEPROD`) y reservas externas (`LINERESS`), que no se probaron (no comprobado si la ficha las incluye en Reservas).
+- `T_ARTALM.STOCKRESERVADO` y `T_LINUBI.CANTRESERVADAEXPEDIR` pertenecen al circuito de expediciones/ubicaciones (inferido por el nombre y el contexto de la sesión; no probado), no parecen ser las Reservas de la ficha.
+
+```sql
+-- Reservas y Previsto por CODART+CODALM (LEFT JOIN agrupado; solo compras y ventas)
+SELECT s.CODART, s.CODALM, s.UNIDADESSTOCK,
+       ISNULL(r.RESERVAS, 0) AS RESERVAS, s.UNIDADESSTOCK + ISNULL(r.RESERVAS, 0) AS PREVISTO
+FROM STOCKALM s
+LEFT JOIN (
+    SELECT L.CODART, L.CODALM,
+           SUM(CASE L.COMVEN WHEN 'C' THEN 1 ELSE -1 END * (L.UNIDADESSTOCK - L.UNISERVIDA - L.UNIANULADA)) AS RESERVAS
+    FROM LINEPEDI L JOIN ARTICULO A ON A.CODART = L.CODART
+    WHERE L.SITUACION = 'A' AND L.ESKIT = 'F' AND L.COMVEN IN ('C','V') AND A.AFESTOCK = 'T'
+    GROUP BY L.CODART, L.CODALM
+) r ON r.CODART = s.CODART AND r.CODALM = s.CODALM;
+```
+
+Si `STOCKALM` tiene varias filas por `CODART`+`CODALM`, las reservas se repiten en cada una: sumar antes `UNIDADESSTOCK` agrupando por `CODART`, `CODALM`.
 
 ## Consulta de cuadre (patrón que funcionó)
 
