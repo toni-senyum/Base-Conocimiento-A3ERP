@@ -87,5 +87,16 @@ grupo, subgrupo, cuenta, subcuenta de detalle).
 - **`CARTERA` no tiene columna de cuenta.** Para saber si una cuenta de cliente o proveedor tiene
   efectos hay que filtrar por `CODCLI` / `CODPRO` y por la cuenta de descuento `CTADES` (una BD de cliente,
   2026-10).
+- **Asignación de la cuenta a un capítulo de balance o PyG oficial** (verificado en proyecto FMMC, 2026-12, una BD de
+  cliente con plan `NPGC`). Las columnas `NPGA`, `NPGN` y `NPGP` (y, por el nombre de sus `CHECK`, también `NBSA`, `BSN`,
+  `PGA`… de la fila de arriba) guardan el **código** de un capítulo de la tabla `BALANCES` (p. ej. `A.01`, `A.05.2`),
+  no un ID; ficha en `EXPERBAL.md`. En esa BD, «sin asignar» es `NULL`.
+  - Cada columna tiene un `CHECK` `CK_CUENTAS_<col>_BALANCES_CODIGO` que llama a `FN_NEXUS_CUENTAS_<col>_BALANCES_CODIGO`.
+    La función de `NPGN` (leída) devuelve 1 si el valor es `NULL` o existe en `BALANCES` con `CODIGO` = valor y `TIPBAL` = `'NPGN'`.
+    Para las demás columnas solo se vio el nombre del `CHECK` y de la función.
+  - No es lo mismo que las líneas de `__BALANCES` (balances definibles, `BALANCES.md`): son tablas distintas.
+  - `CUENTAS` tiene triggers `TGR_CUENTAS_UPDATE`, `TGR_CUENTAS_DELETE` y cuatro `TGR_CUENTAS_VINCULOS_*`; el inicio de la
+    definición de los tres de UPDATE es `IF UPDATE(CUENTA)` o `IF UPDATE(IDCUENTA)` (no se leyó entero `TGR_CUENTAS_UPDATE`),
+    así que cambiar solo `NPG*` no parece disparar su lógica (no comprobado más allá de la lectura).
 - Detalle completo del análisis para EBITDA (grupos PGC relevantes, magnitudes reales verificadas)
   en el repo del proyecto: `Dashboards/EBITDA/docs/esquema-contable-ebitda.md`.
