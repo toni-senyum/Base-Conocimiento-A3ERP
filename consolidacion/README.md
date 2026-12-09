@@ -40,7 +40,8 @@ Docs de repos de C:\SENYUM (CLAUDE.md, docs/, CHANGELOG) ───────�
 
 ## Revisar una propuesta
 
-Abrir Claude Code en `C:\SENYUM\base-conocimiento` y pedir "revisa la consolidación pendiente". Procedimiento:
+Abrir Claude Code en `C:\SENYUM\base-conocimiento` y pedir "revisa la consolidación pendiente" (o simplemente
+`/revisar-consolidacion`, skill del repo en `.claude/skills/revisar-consolidacion/SKILL.md`). Procedimiento:
 
 1. Leer las propuestas de `consolidacion` no fusionadas y `git diff main...consolidacion`.
 2. Presentar los cambios por número, correcciones primero. Toni dice cuáles acepta.

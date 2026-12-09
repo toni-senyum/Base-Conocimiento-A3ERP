@@ -7,5 +7,7 @@ herramientas de carga. Índice general en `README.md`.
   lo usa Claude en todos los proyectos. No edites conocimiento directamente en `main` sin que Toni lo haya pedido o aprobado.
 - **Los cambios de conocimiento entran** por la rama `consolidacion` (consolidador diario automático, worktree en
   `C:\SENYUM\base-conocimiento-consolidacion`) o por actualizaciones que Toni apruebe explícitamente.
-- **"Revisa la consolidación pendiente"** → sigue la sección «Revisar una propuesta» de `consolidacion/README.md`.
+- **"Revisa la consolidación pendiente"** (o `/revisar-consolidacion`) → sigue la sección «Revisar una propuesta» de
+  `consolidacion/README.md`; la skill del repo `.claude/skills/revisar-consolidacion/SKILL.md` lo automatiza en dos fases
+  (revisar → Toni decide → aplicar y fusionar) y nunca fusiona sin su decisión.
 - Nunca datos confidenciales de clientes (NIF, importes, credenciales, cadenas de conexión). Sin `.bak`: el historial es git.
