@@ -10,7 +10,7 @@
 |---|---|---|
 | CABEINVE | `IDINVEN`, `CODALM`, `FECHA`, `MOTIVO`, `DEFINITIVO` | `DEFINITIVO` = `'T'` / `'F'`. `CODALM` con relleno a la izquierda a 8 (`'       2'`), como los demás códigos numéricos. `IDINVEN` se devuelve con 4 decimales (`14.0000`): numérico. |
 | LINEINVE | `IDINVEN`, `IDLIN`, `CODART`, `UNIDADES`, `PRCMEDIO` | Unir con la cabecera por `IDINVEN`. `PRCMEDIO` = coste unitario cargado. |
-| STOCKALM | `CODALM`, `CODART`, `UNIDADES`, `UNIDADESSTOCK` | Usar `LTRIM` en `CODALM`/`CODART` al agrupar o comparar. Columnas completas (INFORMATION_SCHEMA.COLUMNS, tipos; nulabilidad no consultada): `CODALM`, `CODART`, `CODFAMTALLAH`, `CODFAMTALLAV`, `CODTALLAH`, `CODTALLAV`, `LOTE`, `NUMSERIE`, `UBICACION` (`varchar`); `FECCADUC` (`datetime`); `ID` (`int`); `PRCMEDIO`, `UNIDADES`, `UNIDADESSTOCK` (`float`). No hay ninguna columna de reservas ni de previsto (ver abajo). Como lleva lote, talla y ubicación, puede haber varias filas por `CODART`+`CODALM` (en una BD de pruebas había pares así): agrupar antes de unir con otros datos por artículo y almacén. |
+| STOCKALM | `CODALM`, `CODART`, `UNIDADES`, `UNIDADESSTOCK` | Usar `LTRIM` en `CODALM`/`CODART` al agrupar o comparar. Columnas completas (INFORMATION_SCHEMA.COLUMNS, tipos; nulabilidad no consultada): `CODALM`, `CODART`, `CODFAMTALLAH`, `CODFAMTALLAV`, `CODTALLAH`, `CODTALLAV`, `LOTE`, `NUMSERIE`, `UBICACION` (`varchar`); `FECCADUC` (`datetime`); `ID` (`int`); `PRCMEDIO`, `UNIDADES`, `UNIDADESSTOCK` (`float`). No hay ninguna columna de reservas ni de previsto (ver abajo). Como lleva lote, talla y ubicación, puede haber varias filas por `CODART`+`CODALM` (inferido; verificado en una sola prueba: en una BD de pruebas la consulta de duplicados devolvió 3, sin conservarse la consulta, así que no se sabe si cuenta filas o pares): agrupar antes de unir con otros datos por artículo y almacén. |
 
 ## Comportamiento verificado (proyecto RocRoi, 2026-11)
 
@@ -24,13 +24,13 @@
 
 ## Reservas y Previsto de la ficha de artículo (proyecto RocRoi, 2026-12)
 
-- `STOCKALM` **no guarda** Reservas ni Previsto: se calculan. a3ERP trae la vista `Reservas` (definición leída en una BD de pruebas), con una fila por línea de pedido pendiente y las columnas `Compras`, `Ventas`, `Ordenes` y `Externas`. `StockPrevisto` es una `UNION ALL` de `Reservas` con `StockActTallas`.
+- `STOCKALM` **no guarda** Reservas ni Previsto: se calculan. a3ERP trae la vista `Reservas` (definición leída en una BD de pruebas), con una fila por línea de pedido pendiente y las columnas `Compras`, `Ventas`, `Ordenes` y `Externas`. `StockPrevisto` une `Reservas` con `StockActTallas` (sin comprobar el tipo de unión).
 - La parte de pedidos de `Reservas` lee `LINEPEDI` (compras y ventas en la misma tabla, `COMVEN` = `'C'` / `'V'`) con cabecera `CABEPEDC` / `CABEPEDV`. Filtro: `SITUACION = 'A'`, `ESKIT = 'F'` y `ARTICULO.AFESTOCK = 'T'`. Almacén en la línea (`LINEPEDI.CODALM`). Pendiente = `UNIDADESSTOCK - UNISERVIDA - UNIANULADA` (la vista usa `UNIDADESSTOCK`, no `UNIDADES`). `SITUACION` tomó los valores `A` y `S` (esta última con líneas servidas).
 - Con un artículo con una sola línea de pedido de venta pendiente, Reservas = compras pendientes − ventas pendientes y Previsto = stock + Reservas coincidieron con la ficha. Una sola prueba. La vista también suma órdenes de producción (`LINEPROD`) y reservas externas (`LINERESS`), que no se probaron (no comprobado si la ficha las incluye en Reservas).
-- `T_ARTALM.STOCKRESERVADO` y `T_LINUBI.CANTRESERVADAEXPEDIR` pertenecen al circuito de expediciones/ubicaciones (inferido por el nombre y el contexto de la sesión; no probado), no parecen ser las Reservas de la ficha.
 
 ```sql
--- Reservas y Previsto por CODART+CODALM (LEFT JOIN agrupado; solo compras y ventas)
+-- Reservas y Previsto por CODART+CODALM (LEFT JOIN agrupado; solo compras y ventas).
+-- Simplificado, no probado tal cual: la consulta probada partía de ARTICULO a JOIN STOCKALM s (daba -20 y 80).
 SELECT s.CODART, s.CODALM, s.UNIDADESSTOCK,
        ISNULL(r.RESERVAS, 0) AS RESERVAS, s.UNIDADESSTOCK + ISNULL(r.RESERVAS, 0) AS PREVISTO
 FROM STOCKALM s

@@ -90,8 +90,7 @@ grupo, subgrupo, cuenta, subcuenta de detalle).
 - **Asignación de la cuenta a un capítulo de balance o PyG oficial** (verificado en proyecto FMMC, 2026-12, una BD de
   cliente con plan `NPGC`). Las columnas `NPGA`, `NPGN` y `NPGP` (y, por el nombre de sus `CHECK`, también `NBSA`, `BSN`,
   `PGA`… de la fila de arriba) guardan el **código** de un capítulo de la tabla `BALANCES` (p. ej. `A.01`, `A.05.2`),
-  no un ID; ficha en `EXPERBAL.md`. En esa BD, «sin asignar» es `NULL`: un `UPDATE … WHERE NPGN IS NULL AND NPGA IS NULL`
-  (probado solo con `ROLLBACK`) afectó exactamente a las cuentas que el `SELECT` previo daba como sin asignar.
+  no un ID; ficha en `EXPERBAL.md`. En esa BD, «sin asignar» es `NULL`.
   - Cada columna tiene un `CHECK` `CK_CUENTAS_<col>_BALANCES_CODIGO` que llama a `FN_NEXUS_CUENTAS_<col>_BALANCES_CODIGO`.
     La función de `NPGN` (leída) devuelve 1 si el valor es `NULL` o existe en `BALANCES` con `CODIGO` = valor y `TIPBAL` = `'NPGN'`.
     Para las demás columnas solo se vio el nombre del `CHECK` y de la función.
