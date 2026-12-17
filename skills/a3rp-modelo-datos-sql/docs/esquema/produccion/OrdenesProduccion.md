@@ -15,15 +15,16 @@
 | IDPADRE | LINEPROD | `money` | Nodo padre. En el artículo raíz es NULL o vacío (sin confirmar si NULL o 0; el filtro `IS NULL` de la consulta de abajo localizó la raíz). |
 | IDFASE | LINEPROD | `money` | Fase. |
 | ORDLIN | LINEPROD | `int` | Orden. |
-| TIPLIN | LINEPROD | | `A` = artículo (raíz, semielaborado o componente); `O` = operario. `M` = máquina (con `CODMAQ`) es hipótesis: la orden de prueba no tenía máquinas. |
+| TIPLIN | LINEPROD | no consultado | `A` = artículo (raíz, semielaborado o componente); `O` = operario. `M` = máquina (con `CODMAQ`) es hipótesis: la orden de prueba no tenía máquinas. |
 | UNIDADESP / UNIDADESF / UNIDADESC | LINEPROD | `float` | Previstas / fabricadas / consumidas (componentes). En la raíz coinciden con «Unidades previstas/fabricadas» de la pantalla. En líneas de operario `UNIDADESP = 1`, `UNIDADESC = 0`. |
 | TIEMPOP / TIEMPOC | LINEPROD | `datetime` | Duración guardada como fecha desde 1899-12-30. Horas: `DATEDIFF(SECOND,'18991230',TIEMPOP)/3600.0`. La suma coincide con «Tiempo operarios» de la pantalla. |
 | PRCMEDIO | LINEPROD | `float` | Precio unitario en componentes; €/h del perfil (`PERFILPER`) en operarios; 0 en la raíz. |
-| OBTPRCCOSTE / OBTPRCCOSTEFAB | | | Valores vistos: `PMED`, `PEST`, `CONS`, `PTEO`. «Coste teórico orden» de la pantalla = `PTEO`. Significado del resto no comprobado. |
-| IDLOGP | HISTPROD | | Todas las filas de una misma fabricación lo comparten (enlaza con `LOGPROD`). |
-| SIGNO | HISTPROD | | `C` consumo, `F` fabricación (entrada de stock), `X` cierre de fases. |
-| UNIDADES, PRCMEDIO | HISTPROD | | En la fila `SIGNO='F'` de la raíz: unidades fabricadas y **coste unitario** de fabricación (coincide con la pantalla). |
-| TERMINANDO | HISTPROD | | `'F'` en una fabricación; `'T'` en el `IDLOGP` generado al terminar la orden. |
+| OBTPRCCOSTE / OBTPRCCOSTEFAB | no indicada | no consultado | Valores vistos: `PMED`, `PEST`, `CONS`, `PTEO`. «Coste teórico orden» de la pantalla = `PTEO`. Significado del resto no comprobado. |
+| IDLOGP | HISTPROD | no consultado | Todas las filas de una misma fabricación lo comparten (enlaza con `LOGPROD`). |
+| SIGNO | HISTPROD | no consultado | `C` consumo, `F` fabricación (entrada de stock), `X` cierre de fases. |
+| UNIDADES, PRCMEDIO | HISTPROD | no consultado | En la fila `SIGNO='F'` de la raíz: unidades fabricadas y **coste unitario** de fabricación (coincide con la pantalla). |
+| TIPLIN | HISTPROD | no consultado | Valores vistos en una sola orden: `A` (artículo, filtrado en la consulta de coste) y `F` (fila de cierre de fases, con `SIGNO='X'`). Resto sin comprobar. |
+| TERMINANDO | HISTPROD | no consultado | `'F'` en una fabricación; `'T'` en el `IDLOGP` generado al terminar la orden. |
 
 ## Relaciones
 
@@ -31,7 +32,7 @@
 |---|---|---|
 | LINEPROD.IDPROD, HISTPROD.IDPROD | CABEPROD.IDPROD | Verificada con datos (una prueba) |
 | HISTPROD.IDLINP | LINEPROD.IDLINP (mismo `IDPROD`) | Verificada con datos (una prueba) |
-| HISTPROD.IDLOGP | LOGPROD | Indicada en la nota (verificada por SQL) |
+| HISTPROD.IDLOGP | LOGPROD | Indicada en la nota; `LOGPROD` no explorada (inferido) |
 
 ## Notas / gotchas
 
