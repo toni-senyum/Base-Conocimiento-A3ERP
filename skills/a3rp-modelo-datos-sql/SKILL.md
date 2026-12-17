@@ -148,6 +148,7 @@ explorando A3ERP en varios proyectos:
 | Compras | Ver CABEPEDC en `comercial/PedidosCompraVenta.md`; CABEFACC (`facturacion/FacturasCompra.md`); líneas de compra en `LineasFactura.md` (IDFACC, CTACONL, BASEMONEDA); `__PROVEED` (`compras/Proveedores.md`) | 🔶 parcial (proyectos INTEMAN, GestionImnovilizado y RocRoi) |
 | Inmovilizado | AMORTIZA (`contabilidad/AMORTIZA.md`) | ✅ explorado (proyecto GestionImnovilizado, BD de pruebas 2026-10) |
 | Transversal / extensiones | VINCULOS, DLLS (`sistema/`) | ✅ explorado (proyecto GestionImnovilizado) |
+| Producción | CABEPROD / LINEPROD / HISTPROD (`produccion/OrdenesProduccion.md`: árbol de la orden, coste teórico calculado y coste real en `HISTPROD`) | 🔶 parcial (una sola orden en una BD de pruebas, proyecto de cliente, 2026-12; máquinas, fabricaciones parciales y desfabricar sin comprobar) |
 | Tesorería | `CARTERA` (`tesoreria/CARTERA.md`: factura→efectos, agrupaciones, remesas, devoluciones); nota de cuentas en `contabilidad/CUENTAS.md` | 🔶 parcial (proyecto Drivers, BD demo 2026-11; cobro parcial, agrupación cobrada y confirming probados una vez; impagados y remesa al descuento sin comprobar) |
 
 Detalle de cada tabla en `docs/esquema/[modulo]/[tabla].md`.
