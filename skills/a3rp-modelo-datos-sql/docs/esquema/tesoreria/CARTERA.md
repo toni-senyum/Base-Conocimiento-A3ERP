@@ -25,7 +25,9 @@ Verificado por SELECT en una BD demo de a3ERP (proyecto Drivers, 2026-11). Es un
 | DOCPAG / CODBAN | Documento de pago y banco. Al cobrar, `CODBAN` pasa a ser el banco elegido en el diálogo de cobro (ver gotchas) |
 | NUMAPUNTE | Asiento del cobro. Su cuenta 57x coincidió con `BANCOS.CUENTA` del `CODBAN` del efecto en todos los cobros directos de la BD demo |
 | GASTOS / GCOMISIONES | `money`, nulables. Gastos y comisiones introducidos en el cobro. **Las comisiones van en `GCOMISIONES`**: `COMISIONES` (`money`, nulable) siguió a 0 en toda la tabla aunque se introdujeran comisiones |
-| IMPACUENTA | `money`, nulable. Quedó a 0 en el cobro parcial probado |
+| IMPACUENTA | `money`, nulable. Quedó a 0 en el cobro parcial probado. En anticipos es el «A cuenta» de la ficha e incluye lo devuelto (ver «Anticipos de proveedor») |
+| ANTICIPO | `A` = anticipo (visto en anticipos de proveedor) |
+| IMPORTEDEVANT | En anticipos, el «Devuelto» de la ficha |
 
 ## Relaciones
 
@@ -53,6 +55,38 @@ Vistas de a3ERP sobre `CARTERA` (su `CREATE`/definición se puede leer y sirve d
 - **`IMPAGADO`** es un importe: en la BD demo es 0 en los efectos originales devueltos y distinto de 0 en efectos con `PADREDEV>0` (sustitutos, tengan `D`, `T` o `F`). La marca de impagado sería `ESIMPAGADO` (no comprobado: valía `F` en todos los efectos y no hay impagados en la BD demo).
 - Los borradores (`CABEFACV.BORRADOR=1`) no tenían efectos en la BD demo.
 - No se encontraron columnas de auditoría (usuario/fecha de modificación) en `CARTERA` ni en `CABEFACV` (búsqueda por nombre de columna).
+
+## Anticipos de proveedor (provisión de fondos)
+
+Ventana «Edición de Provisión fondos». Un único caso real en una BD de cliente, a3ERP 15.0.0.0 (A-18), no repetido en otra BD (verificado en soporte cartera, 2026-12). Anticipos de cliente (`COBPAG='C'`): no comprobado que se comporten igual.
+
+Se guardan en `CARTERA` con `ANTICIPO='A'` y `COBPAG='P'`. Correspondencia comprobada por SQL contra la ficha en pantalla (un registro):
+
+| Ficha / listado | Columna |
+|---|---|
+| Proveedor | `CODPRO` (alineado a la derecha con espacios: comparar con `LTRIM(RTRIM())`) |
+| Importe | `IMPORTE` / `IMPORTEMON` |
+| A cuenta | `IMPACUENTA` / `IMPACUENTAMON` |
+| Devuelto | `IMPORTEDEVANT` |
+| Consumido | `CONSUMIDO` (`T`/`F`) |
+| Referencia | `REFERENCIA` |
+| Observaciones | `OBSERVACIONES` |
+| Doc. pago | `DOCPAG` |
+| Última columna del listado de cartera | `NUMCARTERA` |
+
+- **Devolución parcial** (una prueba): el importe devuelto se sumó también en `IMPACUENTA` y el listado mostraba «Anticipo (Parcialmente consumido)». Los dos importes coincidían, pero no se descartó por SQL que hubiera además un consumo real. Para el pendiente, `IMPORTE - IMPACUENTA`, sin restar además `IMPORTEDEVANT`.
+- En los anticipos de proveedor sin consumir revisados en esa BD, `IMPACUENTA`, `IMPACUENTAMON` e `IMPORTEDEVANT` valían `0`; `FECHADEVANT` estaba vacía en todos menos en uno.
+
+### «327: El asiento no existe» al pulsar «Anular devolución»
+
+Visto una vez, en un anticipo con «Repercusiones contables» desmarcado (captura de a3ERP). La causa no se trazó.
+
+🔴 La solución aplicada escribe directamente en `CARTERA`; se ha probado **una sola vez**:
+
+1. Comprobar que lo «a cuenta» corresponde solo a la devolución (`IMPACUENTA = IMPORTEDEVANT`) y que no hay efectos que consuman el anticipo, buscando los enlaces **por `NUMCARTERA` además de por `IDCARTERA`** (`PADREDEV` guarda el `NUMCARTERA`).
+2. En transacción y con copia del registro, sobre ese `IDCARTERA`: `IMPACUENTA = 0`, `IMPACUENTAMON = 0`, `IMPORTEDEVANT = 0`, `FECHADEVANT = NULL`.
+3. En a3ERP, actualizar la provisión con «Repercusiones contables» marcado: genera el asiento del anticipo. El `UPDATE` por sí solo no lo genera (según el usuario).
+4. Consumir el anticipo en la factura; el mayor quedó cuadrado.
 
 ## Consulta de verificación: a qué apunta `PADREDEV`
 
